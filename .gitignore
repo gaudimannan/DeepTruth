@@ -1,0 +1,31 @@
+# Python byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Large Datasets & Archives
+Final Dataset/
+archive.zip
+data/stills/
+data/ffpp/
+data/celebdf/
+data/dfdc/
+*.zip
+*.tar.gz
+
+# Model Weights (classifier_latest is 58MB; classifier_best is 19.6MB)
+models/*.pt
+!models/classifier_best.pt
+
+# System & IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
