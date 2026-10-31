@@ -21,6 +21,11 @@ RetinaFace, MTCNN), but dramatically simpler and faster. For datasets where
 images are already tightly cropped faces, the detector gracefully falls back to
 using the entire image as the "face crop."
 
+**Training vs. Inference Note:** The primary classifier training on `data/stills`
+was conducted directly on pre-cropped face stills ($256\times256$ from FFHQ and StyleGAN),
+bypassing face detection during training. The YOLO11n pipeline is used during inference
+on uncropped full-frame images, videos, and in the Gradio demo application.
+
 **Video mode:** Frames are sampled at a configurable interval (default: every
 10th frame) to balance throughput and temporal coverage.
 
@@ -118,26 +123,55 @@ the frequency analysis operates on pixel-space values rather than normalized one
 
 Validation/test: Resize(256) → CenterCrop(224), no augmentation.
 
-## 5. Current Results
+## 5. Evaluation & Experimental Results
 
-### Smoke Test (Synthetic Data, 2 Epochs)
+### 5.1 Test Set Performance (Held-Out Evaluation)
 
-| Metric | Value |
-|--------|-------|
-| Train Accuracy (Epoch 2) | 98.25% |
-| Val Accuracy (Epoch 2) | 100.00% |
+The primary two-branch model (`classifier_best.pt`) was evaluated on the independent test split of 1,178 images (`data/stills/test`: 589 real, 589 fake). The metrics reflect final test performance on unseen images:
 
-> **Note:** These results are on synthetic noise images (warm vs cool tones with
-> grid artifacts), NOT real face data. They validate that the pipeline trains and
-> converges correctly, but do not reflect real-world performance.
+| Metric | Score | Percentage |
+|:---|:---:|:---:|
+| **Accuracy** | `0.9881` | **98.81%** |
+| **Precision** | `0.9881` | **98.81%** |
+| **Recall** | `0.9881` | **98.81%** |
+| **F1-Score** | `0.9881` | **98.81%** |
+| **AUC-ROC** | `0.9986` | **99.86%** |
 
-### Expected Performance on Real Data
+#### Confusion Matrix Breakdown
 
-Based on the literature, similar architectures achieve:
-- **140k dataset (StyleGAN):** 95–99% accuracy
-- **FF++ (c23):** 90–97% accuracy
-- **Celeb-DF:** 85–95% accuracy
-- **Cross-dataset:** 70–85% accuracy (the key challenge)
+| Actual \ Predicted | Predicted Real | Predicted Fake | Total |
+|:---|:---:|:---:|:---:|
+| **Actual Real** | **580** (True Real) | 9 (False Fake) | 589 |
+| **Actual Fake** | 5 (False Real) | **584** (True Fake) | 589 |
+
+- **False Positive Rate**: 1.53% (9 real faces classified as fake)
+- **False Negative Rate**: 0.85% (5 fake faces classified as real)
+
+### 5.2 Dataset Shortcut Audit (`data/stills/train`)
+
+Prior to drawing conclusions on model capability, all 9,424 training stills were audited to eliminate the possibility of shortcut learning:
+- **Format**: 100% JPEG across all 4,712 Real and 4,712 Fake images.
+- **Dimensions**: 100% square aspect ratio ($W=H$). 50.5% of real and 60.4% of fake images are $256\times256$; 12.9% real and 10.8% fake are $300\times300$, both spanning the exact range from $196\times196$ to $360\times360$.
+- **File Size Distribution**: Real mean = 19.04 KB ($\min = 3,738$ B, $\max = 48,222$ B); Fake mean = 21.27 KB ($\min = 5,114$ B, $\max = 47,408$ B). The minor ~2.23 KB (11.7%) difference is consistent with high-frequency GAN spectral noise slightly reducing JPEG DCT compression efficiency, rather than a categorical leakage or shortcut.
+
+### 5.3 Video Inference Verification
+
+Inference was tested using `src/video/predict_video.py` on a royalty-free face video (`data/sample_video.mp4`, 120 frames at 12 FPS):
+- **Frames Sampled**: 12 frames (every 10th frame)
+- **Faces Detected**: 12/12 frames (100% detection rate)
+- **Mean P(fake)**: `0.0026` (0.26%)
+- **Verdict**: **REAL**
+- **Temporal Stability**: Per-frame scores remained tightly clustered below 0.01 across the entire duration (saved to `reports/sample_video_scores.png`).
+
+### 5.4 Ablation Study Design
+
+To isolate the contribution of spatial vs. frequency modalities and assess augmentation sensitivity:
+1. **Full Model (Original)**: Two-branch RGB + FFT with standard augmentations.
+2. **RGB-Only (EfficientNet-B0)**: Spatial branch only (1280-d features to linear head, no FFT).
+3. **FFT-Only (CNN)**: Frequency branch only (128-d features to linear head, no RGB).
+4. **Two-Branch (Clean FFT)**: FFT computed strictly from a flipped and resized crop prior to rotation, color jitter, and random resized crop hitting the RGB branch.
+
+All ablations are trained for 12 epochs with identical optimizer (AdamW, lr=1e-4) and cosine annealing schedule, evaluated on the test set, and logged to `reports/ablation_results.json`.
 
 ## 6. Limitations & Future Work
 

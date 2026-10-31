@@ -142,9 +142,21 @@ def evaluate_model(data_dir: str, checkpoint_path: str, batch_size: int = 32,
         metrics['auc_roc'] = None
         print("Warning: ROC AUC not defined when only one class is present.")
 
+    # Confusion matrix
+    cm = confusion_matrix(all_labels, all_preds)
+    metrics['confusion_matrix'] = {
+        'true_real': int(cm[0, 0]),
+        'false_fake': int(cm[0, 1]),
+        'false_real': int(cm[1, 0]),
+        'true_fake': int(cm[1, 1]),
+        'matrix': cm.tolist()
+    }
+
     print("\n=== Evaluation Metrics ===")
     for k, v in metrics.items():
-        if v is not None:
+        if k == 'confusion_matrix':
+            print(f"  Confusion Matrix: TN={v['true_real']}, FP={v['false_fake']}, FN={v['false_real']}, TP={v['true_fake']}")
+        elif v is not None:
             print(f"  {k:12s}: {v:.4f}")
         else:
             print(f"  {k:12s}: N/A")
@@ -159,7 +171,6 @@ def evaluate_model(data_dir: str, checkpoint_path: str, batch_size: int = 32,
     print(f"\nSaved results to {results_path}")
 
     # Plot confusion matrix
-    cm = confusion_matrix(all_labels, all_preds)
     disp = ConfusionMatrixDisplay(cm, display_labels=['real', 'fake'])
     fig, ax = plt.subplots(figsize=(8, 6))
     disp.plot(ax=ax, cmap='Blues')

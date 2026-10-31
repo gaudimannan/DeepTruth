@@ -191,7 +191,7 @@ def predict_video(input_video):
 
 def build_app():
     """Build and return the Gradio app."""
-    with gr.Blocks(title="Deepfake Detector", theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(title="Deepfake Detector") as demo:
         gr.Markdown(
             "# 🔍 Multimodal Deepfake Detector\n"
             "Upload an **image** or **video** to check if it contains deepfake content.\n"
@@ -231,4 +231,4 @@ def build_app():
 
 if __name__ == "__main__":
     app = build_app()
-    app.launch(share=False, server_name="0.0.0.0", server_port=7860)
+    app.launch(share=False, server_name="0.0.0.0", server_port=7860, theme=gr.themes.Soft())
