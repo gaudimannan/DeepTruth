@@ -91,14 +91,27 @@ class FaceDetector:
                 x1, y1 = max(0, x1), max(0, y1)
                 x2, y2 = min(w, x2), min(h, y2)
                 
-                # Approximate face region as upper 40% of the person bounding box
-                face_y2 = y1 + int(0.4 * (y2 - y1))
+                box_w = x2 - x1
+                box_h = y2 - y1
+                if box_w <= 0 or box_h <= 0:
+                    continue
+
+                # Refined face region: centered square-aspect crop of the head
+                # A human head occupies the upper ~38% of the person box and is centered horizontally.
+                head_h = max(16, int(0.38 * box_h))
+                head_w = max(16, min(int(box_w * 0.75), int(head_h * 1.05)))
+                cx = (x1 + x2) // 2
                 
-                if face_y2 > y1 and x2 > x1:
-                    crop = img_bgr[y1:face_y2, x1:x2].copy()
+                fx1 = max(0, cx - head_w // 2)
+                fx2 = min(w, cx + head_w // 2)
+                fy1 = max(0, y1)
+                fy2 = min(h, y1 + head_h)
+                
+                if fy2 > fy1 and fx2 > fx1:
+                    crop = img_bgr[fy1:fy2, fx1:fx2].copy()
                     detections.append({
                         'crop': crop,
-                        'bbox': (x1, y1, x2, face_y2),
+                        'bbox': (fx1, fy1, fx2, fy2),
                         'confidence': conf
                     })
         

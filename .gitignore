@@ -16,16 +16,24 @@ data/stills/
 data/ffpp/
 data/celebdf/
 data/dfdc/
+data/multidomain_dataset/
+data/test_samples/
 *.zip
 *.tar.gz
 
 # Model Weights (classifier_latest is 58MB; classifier_best is 19.6MB)
 models/*.pt
 !models/classifier_best.pt
+!models/classifier_v2.pt
 
 # System & IDE files
 .vscode/
 .idea/
+.codex/
+.gemini/
 .DS_Store
 Thumbs.db
 *.log
+
+# Downloaded research datasets (keep raw data out of source control)
+data/datasets/

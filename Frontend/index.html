@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>DeepTruth | Investigation workspace</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="analysis.css"></head>
+<body><header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26 13 5h6L9 26zm10 0 8-17 4 8-4 9zm10 0 4-8 4 8z" fill="currentColor"/></svg><b>DEEPTRUTH</b><small>CORE v2.1</small></div><nav aria-label="Analysis modes"><button data-mode="video" class="active">Video Forensics</button><button data-mode="image">Image Inspection</button><button data-mode="bench">Calibration Benchmarks</button></nav><div class="topright"><span class="telemetry">CUDA 12.6 · 3.1ms</span><span class="online"><i></i> RTX 4060 ACTIVE</span><button id="theme" class="iconbtn" title="Toggle light or dark mode" aria-label="Toggle light or dark mode" data-icon="sun"></button></div></header>
+<main><div class="crumb">Workspace <span>/</span> <strong id="sectionName">Video forensics</strong></div><div class="title"><div><h1 id="pageTitle">Investigation workspace</h1><p id="subtitle">Dual-branch spatial and frequency-domain media analysis.</p></div><button id="export"><span data-icon="download"></span>Export Technical Dossier</button></div>
+<div id="workstation"><section class="source"><div class="sectiontitle"><h2><span data-icon="film"></span>Source media</h2><span class="meta" id="caseId">CASE / DT-0042</span></div>
+<div class="mediaCard"><div class="fileline"><span data-icon="file"></span><b id="filename">c00003_c11507.mp4</b><span class="filetag" id="format">H.264</span></div><div class="screen" id="screen"><img id="still" src="evidence.jpg" alt="Interview frame under forensic inspection"><video id="video" muted playsinline preload="none" hidden></video><div class="screenTop"><span class="cam"><i></i> SOURCE 01</span><span id="res">768 × 432</span></div><div id="tracking"><span>FACE_01</span><i></i><i></i><i></i><i></i></div><span class="timecode" id="timecode">TC 00:00:01:23</span></div>
+<div class="player" id="player"><input type="range" id="scrub" aria-label="Current video frame" min="1" max="120" value="48"><div class="playerline"><button class="iconbtn" id="play" aria-label="Play video" data-icon="play"></button><button class="iconbtn" id="prev" aria-label="Previous frame" data-icon="prev"></button><button class="iconbtn" id="next" aria-label="Next frame" data-icon="next"></button><span id="frame">FRAME <b>0048</b> / 0120</span><button class="iconbtn" id="full" aria-label="Expand media" data-icon="expand"></button></div></div></div>
+<div class="smallhead">MEDIA INGESTION</div><input type="file" id="file" hidden accept="video/*"><button id="drop"><span class="uploadicon" data-icon="upload"></span><span><b id="dropLabel">Drop video evidence or <em>browse files</em></b><small id="formats">MP4, WEBM, MOV</small></span></button>
+<div class="smallhead">QUICK BENCHMARK PRESETS</div><div class="presets"><button data-sample="real"><span data-icon="film"></span><span>Baseline recording<small>0.8% variance</small></span><i></i></button><button data-sample="fake" class="selected"><span data-icon="scan"></span><span>Synthetic face-swap<small>c00003_c11507</small></span><i></i></button></div>
+<button id="run"><span data-icon="execute"></span><span>Run forensic analysis</span></button><p id="feedback" role="status"></p></section>
+<section class="right"><div class="sectiontitle"><h2><span data-icon="layers"></span>Analysis dossier</h2><span class="ready" id="runstate"><i></i> ANALYSIS COMPLETE</span></div><div id="analysis"></div></section></div>
+<section id="bench" hidden>
+  <div class="sectiontitle"><h2>Calibration benchmarks</h2><span class="meta">REFERENCE FIXTURES / 04</span></div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Reference media</th><th>Verdict</th><th>Composite risk</th><th>Peak anomaly</th><th>Temporal consistency</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="sectiontitle" style="margin-top:20px;"><h2><span data-icon="layers"></span>Dual-branch system architecture</h2><span class="meta">CORE SPECIFICATION</span></div>
+  <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+    <div style="background:var(--surface-panel);border:1px solid var(--border-strong);border-radius:6px;padding:18px;">
+      <div style="display:flex;align-items:center;gap:8px;font:600 14px var(--display);color:#719cef;margin-bottom:8px;">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M8 8h8v8H8z"/></svg>
+        SPATIAL RGB STREAM
+      </div>
+      <p style="color:var(--ink-secondary);font-size:12px;margin:0 0 10px;">Extracts localized facial boundaries, Poisson blending seams, and skin texture inconsistencies using high-capacity spatial feature extraction.</p>
+      <div style="font:11px var(--mono);color:var(--ink-tertiary);">Backbone: ResNet-18 · Output: 1,280 dims</div>
+    </div>
+    <div style="background:var(--surface-panel);border:1px solid var(--border-strong);border-radius:6px;padding:18px;">
+      <div style="display:flex;align-items:center;gap:8px;font:600 14px var(--display);color:#3dc19d;margin-bottom:8px;">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 14v-4m4 7V7m5 14V3m5 14V7m4 7v-4"/></svg>
+        FREQUENCY 2D-FFT STREAM
+      </div>
+      <p style="color:var(--ink-secondary);font-size:12px;margin:0 0 10px;">Computes centered 2D Fast Fourier Transform log-magnitude spectra to capture generative periodic lattice artifacts invisible to human observers.</p>
+      <div style="font:11px var(--mono);color:var(--ink-tertiary);">Transform: Log-FFT 2D · Output: 128 dims</div>
+    </div>
+    <div style="background:var(--surface-panel);border:1px solid var(--border-strong);border-radius:6px;padding:18px;">
+      <div style="display:flex;align-items:center;gap:8px;font:600 14px var(--display);color:#d97706;margin-bottom:8px;">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+        MULTIMODAL FUSION HEAD
+      </div>
+      <p style="color:var(--ink-secondary);font-size:12px;margin:0 0 10px;">Concatenates spatial and spectral embeddings (1,408 dims) into calibrated risk scores with Top-K temporal peak anomaly pooling across video sequences.</p>
+      <div style="font:11px var(--mono);color:var(--ink-tertiary);">Throughput: 191+ FPS · Latency: 3.1ms</div>
+    </div>
+  </div>
+</section>
+</main><footer><span><i></i> Engine online</span><span>CUDA 12.6 <b>·</b> RTX 4060 ACTIVE <b>·</b> LATENCY: 3.1ms</span><span>DeepTruth Core / v2.1</span></footer><script src="analysis.js"></script><script src="app.js"></script></body></html>
+
